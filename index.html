@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>رادع | حماية من الاحتيال الرقمي</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@4/dist/tesseract.min.js"></script>
+
+    <style>
+        :root {
+            --primary: #00ffc8;
+            --secondary: #00bfff;
+            --bg: #071a33;
+            --card-bg: rgba(255, 255, 255, 0.07);
+            --danger: #ff4d4d;
+            --warning: #ffad33;
+            --success: #00e676;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Tajawal', sans-serif;
+            background: var(--bg);
+            color: white;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        #network {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: -1;
+            opacity: 0.6;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 40px 0;
+        }
+
+        .main-title {
+            font-size: 80px;
+            font-weight: 800;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 0;
+            filter: drop-shadow(0 0 15px rgba(0, 255, 200, 0.3));
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #9fb3d1;
+            margin-top: 10px;
+        }
+
+        .services {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 50px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            border: 1px solid rgba(0, 255, 200, 0.1);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            border-color: var(--primary);
+            box-shadow: 0 15px 45px rgba(0, 255, 200, 0.2);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .card-icon {
+            font-size: 40px;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .section {
+            display: none;
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 30px;
+            margin-top: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        input[type="file"], textarea {
+            width: 100%;
+            max-width: 500px;
+            padding: 15px;
+            border-radius: 15px;
+            border: 2px dashed rgba(0, 255, 200, 0.3);
+            background: rgba(0, 0, 0, 0.2);
+            color: white;
+            margin: 20px 0;
+            font-family: inherit;
+        }
+
+        button {
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            color: #071a33;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 255, 200, 0.3);
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(0, 255, 200, 0.5);
+        }
+
+        .result-box {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 15px;
+            font-size: 1.2rem;
+            display: none;
+        }
+
+        .loading {
+            display: none;
+            color: var(--secondary);
+            margin: 20px 0;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px; height: 20px;
+            border: 3px solid rgba(0,191,255,0.3);
+            border-top-color: var(--secondary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+
+<body>
+
+<canvas id="network"></canvas>
+
+<div class="container">
+    <div class="header">
+        <h1 class="main-title">رادع</h1>
+        <p class="subtitle">نظام الذكاء الاصطناعي المتقدم لكشف الاحتيال المالي</p>
+    </div>
+
+    <div class="services">
+        <div class="card" onclick="showSection('receipt')">
+            <span class="card-icon">🧾</span>
+            <h3>تحليل إيصال بنكي</h3>
+            <p>كشف التلاعب في الحوالات</p>
+        </div>
+        <div class="card" onclick="showSection('message')">
+            <span class="card-icon">📩</span>
+            <h3>فحص الرسائل</h3>
+            <p>تحليل الروابط والنصوص المشبوهة</p>
+        </div>
+        <div class="card" onclick="showSection('compare')">
+            <span class="card-icon">🔍</span>
+            <h3>مقارنة ذكية</h3>
+            <p>مطابقة الإيصال مع القوالب الأصلية</p>
+        </div>
+    </div>
+
+    <div id="receipt" class="section">
+        <h2>تحليل إيصال بنكي</h2>
+        <p>قم برفع صورة واضحة للإيصال للتحقق من بياناته</p>
+        <input type="file" id="receiptImage" accept="image/*">
+        <br>
+        <button onclick="analyzeReceipt()">بدء الفحص الذكي</button>
+        <div id="receiptLoading" class="loading"><div class="loading-spinner"></div> جاري المعالجة البصرية وتدقيق البيانات...</div>
+        <div id="receiptResult" class="result-box"></div>
+    </div>
+
+    <div id="message" class="section">
+        <h2>فحص الرسائل والنصوص</h2>
+        <textarea id="messageText" rows="5" placeholder="أدخل نص الرسالة هنا (مثال: عزيزي العميل تم حظر حسابك...)"></textarea>
+        <p>أو ارفع لقطة شاشة للرسالة:</p>
+        <input type="file" id="messageImage" accept="image/*">
+        <br>
+        <button onclick="analyzeMessage()">تحليل المحتوى</button>
+        <div id="msgLoading" class="loading"><div class="loading-spinner"></div> جاري تحليل الروابط والكلمات الدلالية...</div>
+        <div id="messageResult" class="result-box"></div>
+    </div>
+
+    <div id="compare" class="section">
+        <h2>المقارنة الهيكلية</h2>
+        <p>ارفع الإيصال المشبوه مع إيصال قديم مؤكد من نفس البنك</p>
+        <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+            <input type="file" id="userReceipt" accept="image/*">
+            <input type="file" id="templateReceipt" accept="image/*">
+        </div>
+        <button onclick="compareReceipts()">بدء المطابقة</button>
+        <div id="compareLoading" class="loading"><div class="loading-spinner"></div> جاري قياس نسبة التطابق الهيكلي...</div>
+        <div id="compareResult" class="result-box"></div>
+    </div>
+</div>
+
+<script>
+// --- الخلفية المتحركة (الشبكة العصبية) ---
+const canvas = document.getElementById("network");
+const ctx = canvas.getContext("2d");
+let particles = [];
+function initCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    particles = [];
+    for(let i=0; i<80; i++) {
+        particles.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            dx: (Math.random() - 0.5) * 0.8,
+            dy: (Math.random() - 0.5) * 0.8
+        });
+    }
+}
+function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach((p, i) => {
+        p.x += p.dx; p.y += p.dy;
+        if(p.x < 0 || p.x > canvas.width) p.dx *= -1;
+        if(p.y < 0 || p.y > canvas.height) p.dy *= -1;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 2, 0, Math.PI*2);
+        ctx.fillStyle = "#00ffc8"; ctx.fill();
+        
+        for(let j=i+1; j<particles.length; j++) {
+            let p2 = particles[j];
+            let dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+            if(dist < 100) {
+                ctx.strokeStyle = `rgba(0, 255, 200, ${1 - dist/100})`;
+                ctx.lineWidth = 0.5;
+                ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+            }
+        }
+    });
+    requestAnimationFrame(animate);
+}
+window.addEventListener('resize', initCanvas);
+initCanvas(); animate();
+
+// --- وظائف النظام الرئيسية ---
+
+function showSection(id) {
+    document.querySelectorAll(".section").forEach(s => s.style.display = "none");
+    document.getElementById(id).style.display = "block";
+    window.scrollTo({ top: document.getElementById(id).offsetTop - 50, behavior: 'smooth' });
+}
+
+function validateIBAN(iban) {
+    iban = iban.replace(/\s/g, '').toUpperCase();
+    if (!/^SA\d{22}$/.test(iban)) return false;
+    let rearranged = iban.slice(4) + iban.slice(0, 4);
+    let numeric = "";
+    for (let c of rearranged) {
+        numeric += isNaN(c) ? (c.charCodeAt(0) - 55) : c;
+    }
+    let remainder = BigInt(numeric) % 97n;
+    return remainder === 1n;
+}
+
+// تحليل الإيصال
+async function analyzeReceipt() {
+    const file = document.getElementById("receiptImage").files[0];
+    if (!file) return alert("يرجى اختيار صورة الإيصال");
+    
+    const resultDiv = document.getElementById("receiptResult");
+    const loader = document.getElementById("receiptLoading");
+    
+    loader.style.display = "block";
+    resultDiv.style.display = "none";
+
+    try {
+        const { data: { text } } = await Tesseract.recognize(file, 'ara+eng');
+        let risk = 0;
+        let findings = [];
+        let t = text.toLowerCase();
+
+        // 1. فحص البنوك المعروفة
+        const banks = ["الراجحي", "الأهلي", "snb", "rajhi", "alinma", "الإنماء", "الرياض", "riyad", "stc pay", "urpay"];
+        if (!banks.some(b => t.includes(b))) {
+            risk += 30;
+            findings.push("• لم يتم التعرف على اسم بنك موثوق.");
+        }
+
+        // 2. فحص الآيبان
+        let ibanMatch = text.match(/SA\d{22}/i);
+        if (ibanMatch) {
+            if (!validateIBAN(ibanMatch[0])) {
+                risk += 40;
+                findings.push("• رقم الآيبان (IBAN) غير صحيح رياضياً.");
+            }
+        } else {
+            risk += 15;
+            findings.push("• رقم الآيبان مفقود أو غير واضح.");
+        }
+
+        // 3. فحص العملة والتاريخ
+        if (!t.match(/\d+[\.,]?\d*\s?(sar|ريال|rs)/i)) {
+            risk += 15;
+            findings.push("• العملة أو المبلغ غير محدد بشكل صحيح.");
+        }
+        if (!t.match(/\d{2,4}[\/\-]\d{1,2}[\/\-]\d{1,4}/)) {
+            risk += 10;
+            findings.push("• تاريخ العملية غير موجود.");
+        }
+
+        displayFinalResult(resultDiv, risk, findings);
+    } catch (err) {
+        alert("حدث خطأ أثناء معالجة الصورة.");
+    } finally {
+        loader.style.display = "none";
+    }
+}
+
+// تحليل الرسالة
+async function analyzeMessage() {
+    let text = document.getElementById("messageText").value;
+    const file = document.getElementById("messageImage").files[0];
+    const resultDiv = document.getElementById("messageResult");
+    const loader = document.getElementById("msgLoading");
+
+    if (!text && !file) return alert("أدخل نصاً أو ارفع صورة");
+
+    loader.style.display = "block";
+    resultDiv.style.display = "none";
+
+    if (file && !text) {
+        const { data: { text: extracted } } = await Tesseract.recognize(file, 'ara+eng');
+        text = extracted;
+    }
+
+    let risk = 0;
+    let findings = [];
+    let t = text.toLowerCase();
+
+    // فحص الكلمات الاحتيالية
+    const scamWords = [
+        {w: "اربح", r: 15}, {w: "جائزة", r: 15}, {w: "تحديث", r: 10}, 
+        {w: "حسابك", r: 10}, {w: "إيقاف", r: 15}, {w: "otp", r: 30},
+        {w: "كلمة المرور", r: 30}, {w: "عاجل", r: 10}, {w: "رابط", r: 40}, {w: "افتح", r: 10}, {w: "فورا", r: 10}
+        , {w: "شحنتك", r: 10}
+    
+    ];
+
+    scamWords.forEach(item => {
+        if (t.includes(item.w)) {
+            risk += item.r;
+            findings.push(`• استخدام كلمات مشبوهة: (${item.w})`);
+        }
+    });
+
+    // فحص الروابط
+    if (t.includes("http")) {
+        risk += 20;
+        if (!t.includes("https")) {
+            risk += 20;
+            findings.push("• الرابط المستخدم غير مشفر (http) وخطير جداً.");
+        } else {
+            findings.push("• تحتوي الرسالة على روابط خارجية.");
+        }
+    }
+
+    loader.style.display = "none";
+    displayFinalResult(resultDiv, Math.min(risk, 100), findings);
+}
+
+// دالة عرض النتائج الموحدة
+function displayFinalResult(div, risk, findings) {
+    div.style.display = "block";
+    let color = risk < 30 ? "#00e676" : (risk < 60 ? "#ffad33" : "#ff4d4d");
+    let status = risk < 30 ? "آمن غالباً" : (risk < 60 ? "مشبوه / غير مكتمل" : "خطر عالي جداً");
+    
+    div.style.border = `2px solid ${color}`;
+    div.innerHTML = `
+        <h3 style="color:${color}">${status} (${risk}%)</h3>
+        <div style="text-align:right; font-size:0.9rem; color:#ccc;">
+            ${findings.length > 0 ? findings.join("<br>") : "• لم يتم العثور على مؤشرات خطر واضحة."}
+        </div>
+    `;
+}
+
+// (دوال المقارنة و Levenshtein تبقى كما هي مع تحسين الواجهة)
+async function compareReceipts() {
+    const userFile = document.getElementById("userReceipt").files[0];
+    const templateFile = document.getElementById("templateReceipt").files[0];
+    const resultDiv = document.getElementById("compareResult");
+    const loader = document.getElementById("compareLoading");
+
+    if(!userFile || !templateFile) return alert("ارفع كلا الإيصالين");
+
+    loader.style.display = "block";
+    resultDiv.style.display = "none";
+
+    const [res1, res2] = await Promise.all([
+        Tesseract.recognize(userFile, 'ara+eng'),
+        Tesseract.recognize(templateFile, 'ara+eng')
+    ]);
+
+    let similarity = getTextSimilarity(res1.data.text, res2.data.text);
+    let percent = Math.round(similarity * 100);
+
+    loader.style.display = "none";
+    resultDiv.style.display = "block";
+    resultDiv.innerHTML = `نسبة التطابق الهيكلي: ${percent}%`;
+    resultDiv.style.color = percent > 80 ? "#00e676" : (percent > 50 ? "#ffad33" : "#ff4d4d");
+}
+
+function getTextSimilarity(a,b){
+    const clean = txt => txt.replace(/\d+/g, "").replace(/\s/g,'').toLowerCase();
+    a=clean(a); b=clean(b);
+    if(a.length === 0) return 0;
+    let dist = levenshteinDistance(a, b);
+    return (Math.max(a.length, b.length) - dist) / Math.max(a.length, b.length);
+}
+
+function levenshteinDistance(s, t) {
+    const m = s.length, n = t.length;
+    const d = Array.from({length: m+1}, () => Array(n+1).fill(0));
+    for(let i=0; i<=m; i++) d[i][0] = i;
+    for(let j=0; j<=n; j++) d[0][j] = j;
+    for(let i=1; i<=m; i++) {
+        for(let j=1; j<=n; j++) {
+            let cost = s[i-1] === t[j-1] ? 0 : 1;
+            d[i][j] = Math.min(d[i-1][j]+1, d[i][j-1]+1, d[i-1][j-1]+cost);
+        }
+    }
+    return d[m][n];
+}
+</script>
+
+</body>
+</html>
